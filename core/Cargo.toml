@@ -1,0 +1,9 @@
+[package]
+name = "viet-rs-core"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-latency Rust Vietnamese Telex/VNI typing engine with Smart Code/English Guard and C FFI for Fcitx5"
+
+[lib]
+name = "viet_rs_core"
+crate-type = ["rlib", "staticlib"]

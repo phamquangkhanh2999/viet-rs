@@ -1,0 +1,9 @@
+[package]
+name = "viet-rs-settings"
+version = "0.1.0"
+edition = "2021"
+description = "Ubuntu GUI settings & live typing tester for Viet-RS"
+
+[dependencies]
+viet-rs-core = { path = "../core" }
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }

@@ -1,0 +1,7 @@
+/target/
+/fcitx5-plugin/build/
+/dist/
+*.deb
+*.so
+*.a
+.DS_Store
