@@ -698,7 +698,7 @@ mod tests {
                 "conf maats chuwx daaus xoas cacs thuws ddungs char last rest rust tree ",
                 cfg
             ),
-            "còn mất chữ dấu xóa các thứ đúng chả lát rét rút trê "
+            "còn mất chữ dấu xoá các thứ đúng chả lát rét rút trê "
         );
     }
 
