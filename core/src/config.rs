@@ -24,7 +24,7 @@ impl Default for EngineConfig {
         Self {
             input_method: InputMethod::Telex,
             modern_tone: true,
-            smart_code_guard: true,
+            smart_code_guard: false,
             w_to_u: true,
             free_marking: true,
             preedit_underline: false,

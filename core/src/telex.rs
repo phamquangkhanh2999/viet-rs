@@ -672,7 +672,10 @@ mod tests {
 
     #[test]
     fn protects_english_and_code_tokens() {
-        let cfg = EngineConfig::default();
+        let cfg = EngineConfig {
+            smart_code_guard: true,
+            ..EngineConfig::default()
+        };
         assert_eq!(
             type_text(
                 "for struct async switch return error server string getUser user_id utf8 ",
@@ -688,6 +691,12 @@ mod tests {
             type_text("while word window width ", cfg),
             "while word window width "
         );
+    }
+
+    #[test]
+    fn pure_vietnamese_default_keeps_abbreviations() {
+        let cfg = EngineConfig::default();
+        assert_eq!(type_text("ddc ddk ko ", cfg), "đc đk ko ");
     }
 
     #[test]
