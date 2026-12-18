@@ -29,6 +29,7 @@ DESTDIR="$STAGE_DIR" cmake --install "$BUILD_DIR"
 
 install -Dm755 "$ROOT_DIR/target/release/viet-rs-settings" "$STAGE_DIR/usr/bin/viet-rs-settings"
 install -Dm644 "$ROOT_DIR/assets/viet-rs.svg" "$STAGE_DIR/usr/share/icons/hicolor/scalable/apps/viet-rs.svg"
+mkdir -p "$STAGE_DIR/usr/share/applications"
 cat > "$STAGE_DIR/usr/share/applications/viet-rs-settings.desktop" <<'EOF'
 [Desktop Entry]
 Name=Viet-RS Settings
