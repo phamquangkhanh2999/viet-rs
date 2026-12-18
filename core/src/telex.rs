@@ -367,6 +367,21 @@ impl TypingEngine {
             }
         }
 
+        // 2b. Check for adjacent u + a (excluding "qu" + "a" like "quăn") -> ưa (nữa, cửa, mưa, chưa, đưa, vừa)
+        for i in 0..self.chars.len().saturating_sub(1) {
+            let is_qu = i > 0 && matches!(self.chars[i - 1], 'q' | 'Q');
+            if is_qu {
+                continue;
+            }
+            if let (Some((VowelBase::U, t1, u1)), Some((VowelBase::A, _, _))) =
+                (decompose_vowel(self.chars[i]), decompose_vowel(self.chars[i + 1]))
+            {
+                self.chars[i] = compose_vowel(VowelBase::UW, t1, u1);
+                self.reposition_tone();
+                return true;
+            }
+        }
+
         // 3. Undo existing ă / ơ / ư
         for i in (0..self.chars.len()).rev() {
             if let Some((base, tone, upper)) = decompose_vowel(self.chars[i]) {
@@ -634,7 +649,11 @@ mod tests {
         assert_eq!(type_text("dduocwj ", cfg.clone()), "được ");
         assert_eq!(type_text("nuocws ", cfg.clone()), "nước ");
         assert_eq!(type_text("muonwj ", cfg.clone()), "mượn ");
-        assert_eq!(type_text("truongwf ", cfg), "trường ");
+        assert_eq!(type_text("truongwf ", cfg.clone()), "trường ");
+        assert_eq!(
+            type_text("nuawx cuawr muaw chuaw dduaw vuawf suawx quawn ", cfg),
+            "nữa cửa mưa chưa đưa vừa sữa quăn "
+        );
     }
 
     #[test]
