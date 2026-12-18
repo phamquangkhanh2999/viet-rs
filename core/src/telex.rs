@@ -18,6 +18,7 @@ pub struct TypingEngine {
     chars: Vec<char>,
     tone: Tone,
     bypassed: bool,
+    edited_with_backspace: bool,
     undone_keys: Vec<char>,
 }
 
@@ -29,6 +30,7 @@ impl TypingEngine {
             chars: Vec::with_capacity(32),
             tone: Tone::None,
             bypassed: false,
+            edited_with_backspace: false,
             undone_keys: Vec::new(),
         }
     }
@@ -58,6 +60,7 @@ impl TypingEngine {
         self.chars.clear();
         self.tone = Tone::None;
         self.bypassed = false;
+        self.edited_with_backspace = false;
         self.undone_keys.clear();
     }
 
@@ -86,9 +89,9 @@ impl TypingEngine {
             return Some(self.preedit());
         }
 
-        // Remove last rendered character and rebuild raw safely
+        // Remove last rendered character and mark edited so raw won't overwrite user's edit
         self.chars.pop();
-        self.raw.pop();
+        self.edited_with_backspace = true;
         if self.chars.is_empty() {
             self.reset();
             return Some(String::new());
@@ -173,6 +176,9 @@ impl TypingEngine {
             return self.raw.clone();
         }
         let rendered: String = self.chars.iter().collect();
+        if self.edited_with_backspace {
+            return rendered;
+        }
         if self.config.smart_code_guard && rendered != self.raw {
             if is_known_code_word(&self.raw) {
                 return self.raw.clone();
@@ -681,6 +687,18 @@ mod tests {
         assert_eq!(
             type_text("while word window width ", cfg),
             "while word window width "
+        );
+    }
+
+    #[test]
+    fn never_steals_valid_vietnamese_words() {
+        let cfg = EngineConfig::default();
+        assert_eq!(
+            type_text(
+                "conf maats chuwx daaus xoas cacs thuws ddungs char last rest rust tree ",
+                cfg
+            ),
+            "còn mất chữ dấu xóa các thứ đúng chả lát rét rút trê "
         );
     }
 

@@ -20,55 +20,15 @@ const VALID_NUCLEI: &[&str] = &[
     "iêu", "oai", "oao", "oay", "oeo", "uây", "uôi", "uya", "uyê", "uyu", "ươi", "ươu", "yêu",
 ];
 
-/// Short/ambiguous English & programming tokens whose raw ASCII form should be restored
-/// when Smart Code Guard is enabled (only tokens that are NOT standard Vietnamese words).
-const CODE_ENGLISH_WORDS: &[&str] = &[
-    "as", "is", "if", "of", "or", "us", "er", "ar", "ir", "ur", "for", "var", "src", "err",
-    "res", "str", "dir", "ref", "def", "buf", "cfg", "ctx", "req", "ssh", "ssl", "tls", "css",
-    "dns", "url", "uri", "api", "aws", "gcp", "git", "npm", "npx", "pip", "sql", "xml", "yml",
-    "jsx", "tsx", "dev", "env", "usr", "var", "tmp", "opt", "etc", "bin", "lib", "pub", "mod",
-    "mut", "vec", "ptr", "raw", "hex", "eof", "err", "log", "arg", "args", "attr", "auth",
-    "auto", "bool", "byte", "char", "code", "comp", "conf", "conn", "core", "cors", "cron",
-    "curl", "data", "date", "dead", "desc", "dest", "diff", "disk", "docs", "drop", "dump",
-    "each", "echo", "edge", "edit", "else", "emit", "enum", "eval", "exec", "exit", "expr",
-    "fail", "fast", "file", "fill", "find", "flag", "flat", "flex", "flow", "font", "fork",
-    "form", "free", "from", "full", "func", "glob", "goto", "grep", "grid", "gzip", "hash",
-    "head", "heap", "help", "hero", "hide", "hook", "host", "html", "http", "icon", "idle",
-    "impl", "info", "init", "into", "item", "iter", "join", "json", "keep", "kern", "keys",
-    "kill", "kind", "lang", "last", "lazy", "left", "less", "line", "link", "lint", "list",
-    "live", "load", "lock", "logs", "long", "loop", "main", "make", "maps", "mark", "mask",
-    "math", "memo", "menu", "meta", "mime", "miss", "mock", "mode", "more", "move", "mute",
-    "name", "nano", "next", "node", "none", "noop", "norm", "note", "null", "nums", "once",
-    "only", "open", "opts", "pack", "page", "pair", "pane", "part", "pass", "path", "peek",
-    "peer", "perf", "perm", "ping", "pipe", "plan", "play", "plot", "plus", "poll", "pool",
-    "port", "post", "prev", "prod", "prop", "pull", "pure", "push", "quit", "race", "rand",
-    "rate", "read", "real", "recv", "redo", "refs", "repo", "rest", "role", "root", "rows",
-    "rule", "rust", "safe", "salt", "same", "save", "scan", "seed", "seek", "self", "send",
-    "sent", "sets", "sha1", "show", "shut", "side", "sign", "sink", "site", "size", "skip",
-    "slab", "slim", "slot", "slow", "slug", "snap", "sock", "soft", "sort", "span", "spec",
-    "spin", "spot", "stat", "step", "stop", "stub", "sudo", "swap", "sync", "tabs", "tags",
-    "tail", "take", "task", "team", "temp", "term", "test", "text", "that", "them", "then",
-    "this", "tick", "tier", "tile", "time", "todo", "toml", "tool", "tree", "trim", "true",
-    "type", "uint", "undo", "unit", "unix", "user", "uses", "utf8", "uuid", "vals", "view",
-    "void", "wait", "wake", "walk", "warn", "warp", "wasm", "watch", "wave", "weak", "webp",
-    "when", "wide", "wifi", "wiki", "wild", "will", "with", "word", "work", "wrap", "yaml",
-    "zero", "zone", "zoom",
-    // Common double-letter & longer dev/English words
-    "address", "assert", "async", "await", "border", "branch", "browser", "buffer", "button",
-    "cargo", "channel", "chrome", "class", "client", "commit", "config", "const", "create",
-    "cursor", "default", "delete", "deploy", "docker", "editor", "engine", "error", "export",
-    "filter", "firefox", "folder", "footer", "format", "github", "gitlab", "google", "handle",
-    "header", "height", "import", "insert", "layout", "linux", "margin", "master", "memory",
-    "message", "method", "module", "network", "nextjs", "nginx", "number", "object", "offset",
-    "option", "origin", "output", "package", "padding", "parser", "plugin", "pointer", "prefix",
-    "press", "preview", "process", "profile", "promise", "proxy", "public", "python", "query",
-    "react", "release", "remote", "remove", "render", "request", "resolve", "result", "return",
-    "router", "schema", "screen", "script", "scroll", "search", "secret", "select", "server",
-    "service", "session", "setting", "shadow", "signal", "socket", "source", "static", "status",
-    "storage", "stream", "string", "struct", "style", "submit", "success", "switch", "syntax",
-    "system", "target", "thread", "timeout", "toggle", "token", "trigger", "ubuntu", "update",
-    "upload", "value", "vector", "version", "vscode", "warning", "webhook", "width", "window",
-    "worker", "wrapper",
+/// Double-letter English/dev words whose raw ASCII spelling should be restored
+/// even when double-key undo triggered mid-word (NEVER includes valid Vietnamese Telex words!).
+const DOUBLE_LETTER_ENGLISH_WORDS: &[&str] = &[
+    "address", "assert", "buffer", "channel", "class", "commit", "connect", "css", "diff",
+    "error", "firefox", "google", "http", "https", "install", "issue", "kill", "less", "linux",
+    "message", "miss", "null", "offset", "pass", "poll", "pool", "press", "process", "pull",
+    "root", "rss", "screen", "scroll", "seed", "seek", "session", "setting", "shell", "sleep",
+    "small", "speed", "ssh", "ssl", "still", "stuff", "success", "tell", "toggle", "tool",
+    "trigger", "tty", "uuid", "wall", "well", "will", "wrapper",
 ];
 
 /// Returns true if the raw ASCII buffer clearly indicates a non-Vietnamese code/English token
@@ -99,10 +59,10 @@ pub fn is_obvious_code_token(raw: &str) -> bool {
     false
 }
 
-/// Checks whether a lowercase raw ASCII word is in the built-in English/code dictionary.
+/// Checks whether a lowercase raw ASCII word is in the double-letter English/code list.
 pub fn is_known_code_word(raw: &str) -> bool {
     let lower = raw.to_ascii_lowercase();
-    CODE_ENGLISH_WORDS.contains(&lower.as_str())
+    DOUBLE_LETTER_ENGLISH_WORDS.contains(&lower.as_str())
 }
 
 /// Validates whether a rendered word is a phonologically valid Vietnamese syllable.

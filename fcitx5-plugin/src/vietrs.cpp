@@ -55,9 +55,11 @@ VietRsEngineAddon::VietRsEngineAddon(Instance *instance)
     instance_->inputContextManager().registerProperty("vietrsState", &factory_);
 }
 
-bool VietRsEngineAddon::useDirectMode(InputContext *ic, VietRsEngine *engine) const {
-    return !viet_rs_engine_preedit_underline(engine) &&
-           ic->capabilityFlags().test(CapabilityFlag::SurroundingText);
+bool VietRsEngineAddon::useDirectMode(InputContext *, VietRsEngine *) const {
+    // Chromium/Electron on Wayland (text-input-v3) has asynchronous/buggy deleteSurroundingText
+    // which causes duplicate/dropped characters (e.g. "maát", eaten spaces).
+    // Standard in-process Fcitx5 preedit with zero delay is 100% reliable across all apps.
+    return false;
 }
 
 void VietRsEngineAddon::updateDirect(
