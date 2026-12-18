@@ -11,12 +11,15 @@ rm -f "$HOME/.local/bin/viet-rs-settings" \
       "$HOME/.local/share/applications/viet-rs-settings.desktop" \
       "$HOME/.local/share/icons/hicolor/scalable/apps/viet-rs.svg"
 
+fcitx5-remote -e 2>/dev/null || true
+sleep 1
+
 PROFILE="$HOME/.config/fcitx5/profile"
 if [ -f "$PROFILE.bak.lotus" ]; then
     cp "$PROFILE.bak.lotus" "$PROFILE"
     echo "Đã khôi phục $PROFILE từ bản backup Lotus."
 fi
 
-fcitx5 -rd >/dev/null 2>&1 &
-sleep 1
+nohup fcitx5 -d >/dev/null 2>&1 &
+sleep 2
 echo "Đã gỡ Viet-RS xong."

@@ -52,6 +52,10 @@ EOF
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 
 echo "=== [5/5] Kích hoạt Viet-RS trong Fcitx5 (giữ nguyên phím tắt Ctrl+Space) ==="
+# Dừng fcitx5 trước khi sửa profile (tránh fcitx5 cũ ghi đè lại file profile khi thoát)
+fcitx5-remote -e 2>/dev/null || true
+sleep 1
+
 PROFILE="$HOME/.config/fcitx5/profile"
 if [ -f "$PROFILE" ]; then
     if [ ! -f "$PROFILE.bak.lotus" ]; then
@@ -66,8 +70,9 @@ if [ -f "$PROFILE" ]; then
 fi
 
 # Khởi động lại Fcitx5 để nạp plugin mới
-fcitx5 -rd >/dev/null 2>&1 &
-sleep 1
+nohup fcitx5 -d >/dev/null 2>&1 &
+sleep 2
+fcitx5-remote -s vietrs 2>/dev/null || true
 
 echo ""
 echo "HOÀN TẤT! Viet-RS đã sẵn sàng."
